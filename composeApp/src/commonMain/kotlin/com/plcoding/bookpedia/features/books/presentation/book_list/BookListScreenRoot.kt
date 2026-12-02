@@ -11,12 +11,19 @@ fun BookListScreenRoot(
     viewModel: BookListViewModel = koinViewModel(),
     onBookClick: (Book) -> Unit
 ) {
-    val books by viewModel.books.collectAsStateWithLifecycle()
     val favoriteBooks by viewModel.favoriteBooks.collectAsStateWithLifecycle()
-    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedTabIndex by viewModel.selectedTabIndex.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isLoading = uiState is BooksListState.Loading
+    val books = when (val state = uiState) {
+        is BooksListState.Success -> state.books
+        else -> emptyList()
+    }
+    val errorMessage = when (val state = uiState) {
+        is BooksListState.Error -> state.message
+        else -> null
+    }
     BookListScreen(
         books = books,
         favoriteBooks = favoriteBooks,
@@ -24,15 +31,8 @@ fun BookListScreenRoot(
         errorMessage = errorMessage,
         searchQuery = searchQuery,
         selectedTabIndex = selectedTabIndex,
-        onBookClicked = {
-            onBookClick(it)
-        },
-        onSearch = {
-            viewModel.updateSearchQuery(it)
-        },
-        onTabChanged = {
-            viewModel.updateTabIndex(it)
-        }
-
+        onBookClicked = onBookClick,
+        onSearch = viewModel::updateSearchQuery,
+        onTabChanged = viewModel::updateTabIndex
     )
 }
