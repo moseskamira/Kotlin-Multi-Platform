@@ -58,22 +58,17 @@ fun BookListScreen(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val pagerState = rememberPagerState { 2 }
-
     val searchResultsListState = rememberLazyListState()
     val favoriteBooksListState = rememberLazyListState()
-
     LaunchedEffect(books) {
         searchResultsListState.animateScrollToItem(0)
     }
-
     LaunchedEffect(selectedTabIndex) {
         pagerState.animateScrollToPage(selectedTabIndex)
     }
-
     LaunchedEffect(pagerState.currentPage) {
         onTabChanged(pagerState.currentPage)
     }
-
     Box(
         modifier = Modifier
             .fillMaxSize()

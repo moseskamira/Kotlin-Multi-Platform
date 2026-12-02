@@ -63,11 +63,9 @@ class BookListViewModel(
                         query.isBlank() -> {
                             _uiState.value = BooksListState.Success(books = cachedBooks)
                         }
-
                         query.length >= 2 -> {
                             searchBooks(query)
                         }
-
                         else -> {
                             _uiState.value = BooksListState.Success(books = emptyList())
                         }
