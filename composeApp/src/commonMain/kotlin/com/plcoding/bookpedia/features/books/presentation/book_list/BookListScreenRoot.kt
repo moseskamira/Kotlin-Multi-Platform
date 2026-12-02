@@ -15,13 +15,13 @@ fun BookListScreenRoot(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedTabIndex by viewModel.selectedTabIndex.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isLoading = uiState is BooksListState.GetBooksLoading
+    val isLoading = uiState is BooksListState.Loading
     val books = when (val state = uiState) {
-        is BooksListState.GetBooksSuccess -> state.books
+        is BooksListState.Success -> state.books
         else -> emptyList()
     }
     val errorMessage = when (val state = uiState) {
-        is BooksListState.GetBooksError -> state.message
+        is BooksListState.Error -> state.message
         else -> null
     }
     BookListScreen(

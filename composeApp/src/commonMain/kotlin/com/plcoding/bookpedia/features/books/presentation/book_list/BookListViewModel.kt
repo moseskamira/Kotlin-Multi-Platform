@@ -20,9 +20,8 @@ class BookListViewModel(
     private var cachedBooks = emptyList<Book>()
     private val _favoriteBooks = MutableStateFlow<List<Book>>(emptyList())
     val favoriteBooks = _favoriteBooks.asStateFlow()
-    private val _uiState = MutableStateFlow<BooksListState>(BooksListState.GetBooksInitial)
+    private val _uiState = MutableStateFlow<BooksListState>(BooksListState.Initial)
     val uiState = _uiState.asStateFlow()
-    private val _errorMessage = MutableStateFlow<String?>(null)
     private val _searchQuery = MutableStateFlow("Kotlin")
     val searchQuery = _searchQuery.asStateFlow()
     private val _selectedTabIndex = MutableStateFlow(0)
@@ -44,12 +43,11 @@ class BookListViewModel(
     private fun observeFavoriteBooks() {
         viewModelScope.launch {
             bookRepository.getFavoriteBooks()
-                .catch { e ->
-                    _errorMessage.value =
-                        e.message ?: "Failed to load favorite books"
+                .catch {
+                    // Log or expose favorite-book errors if needed.
                 }
-                .collectLatest {
-                    _favoriteBooks.value = it
+                .collect { favorites ->
+                    _favoriteBooks.value = favorites
                 }
         }
     }
@@ -63,14 +61,15 @@ class BookListViewModel(
                 .collectLatest { query ->
                     when {
                         query.isBlank() -> {
-                            _uiState.value = BooksListState.GetBooksSuccess(books = cachedBooks)
+                            _uiState.value = BooksListState.Success(books = cachedBooks)
                         }
+
                         query.length >= 2 -> {
                             searchBooks(query)
                         }
 
                         else -> {
-                            _uiState.value = BooksListState.GetBooksSuccess(books = emptyList())
+                            _uiState.value = BooksListState.Success(books = emptyList())
                         }
                     }
                 }
@@ -78,16 +77,15 @@ class BookListViewModel(
     }
 
     private suspend fun searchBooks(query: String) {
-        _uiState.value = BooksListState.GetBooksLoading
-        _errorMessage.value = null
+        _uiState.value = BooksListState.Loading
         when (val response = bookRepository.searchBooks(query)) {
             is AppNetworkResponse.Success -> {
                 cachedBooks = response.data
-                _uiState.value = BooksListState.GetBooksSuccess(books = response.data)
+                _uiState.value = BooksListState.Success(books = response.data)
             }
 
             is AppNetworkResponse.Error -> {
-                _uiState.value = BooksListState.GetBooksError(message = response.message)
+                _uiState.value = BooksListState.Error(message = response.message)
             }
         }
     }
