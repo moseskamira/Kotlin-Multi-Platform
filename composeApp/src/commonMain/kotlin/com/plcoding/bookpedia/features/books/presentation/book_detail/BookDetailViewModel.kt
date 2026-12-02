@@ -35,7 +35,7 @@ class BookDetailViewModel(
     fun onFavoriteClick(book: Book) {
         viewModelScope.launch {
             val id = bookId ?: return@launch
-            if (isFavorite.value) {
+            if (_isFavorite.value) {
                 bookRepository.deleteFromFavorites(id)
             } else {
                 book.let {
