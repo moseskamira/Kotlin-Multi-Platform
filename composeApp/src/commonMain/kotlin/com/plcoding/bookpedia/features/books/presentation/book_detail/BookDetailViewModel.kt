@@ -17,7 +17,6 @@ class BookDetailViewModel(
 ) : ViewModel() {
     private var bookId: String? = null
     private val _selectedBook = MutableStateFlow<Book?>(null)
-    private val _bookToFavorite = MutableStateFlow<Book?>(null)
     private val _uiState = MutableStateFlow<BookDetailsState>(BookDetailsState.Initial)
     private val _isFavorite = MutableStateFlow(false)
     val selectedBook = _selectedBook.asStateFlow()
@@ -35,13 +34,12 @@ class BookDetailViewModel(
 
     fun onFavoriteClick(book: Book) {
         viewModelScope.launch {
-            _bookToFavorite.value = book
             val id = bookId ?: return@launch
             if (isFavorite.value) {
                 bookRepository.deleteFromFavorites(id)
             } else {
-                _bookToFavorite.value?.let { book ->
-                    bookRepository.markAsFavorite(book)
+                book.let {
+                    bookRepository.markAsFavorite(it)
                 }
             }
         }
