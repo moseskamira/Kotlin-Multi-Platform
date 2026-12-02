@@ -1,4 +1,3 @@
-
 @file:OptIn(ExperimentalLayoutApi::class)
 
 package com.plcoding.bookpedia.features.books.presentation.book_detail
@@ -59,7 +58,7 @@ fun BookDetailScreen(
         book?.let {
             BookDetailContent(
                 book = it,
-                isLoading= isLoading
+                isLoading = isLoading
             )
         }
     }
@@ -135,7 +134,6 @@ private fun BookStatistics(book: Book) {
                 }
             }
         }
-
         book.numPages?.let { pageCount ->
             TitledContent(
                 title = stringResource(Res.string.pages)
@@ -186,7 +184,6 @@ private fun SynopsisSection(
             .fillMaxWidth()
             .padding(top = 24.dp, bottom = 8.dp)
     )
-
     if (isLoading) {
         CircularProgressIndicator()
         return
