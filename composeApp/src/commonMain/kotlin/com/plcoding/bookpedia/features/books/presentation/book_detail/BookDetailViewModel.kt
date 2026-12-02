@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.plcoding.bookpedia.features.books.domain.models.Book
 import com.plcoding.bookpedia.features.books.domain.repositories.BookRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -19,25 +18,17 @@ class BookDetailViewModel(
     private var bookId: String? = null
     private val _selectedBook = MutableStateFlow<Book?>(null)
     private val _bookToFavorite = MutableStateFlow<Book?>(null)
-    private val _isLoadingDescription = MutableStateFlow(true)
+    private val _uiState = MutableStateFlow<BookDetailsState>(BookDetailsState.Initial)
     private val _isFavorite = MutableStateFlow(false)
     val selectedBook = _selectedBook.asStateFlow()
-    val isLoadingDescription = _isLoadingDescription.asStateFlow()
+    val uiState = _uiState.asStateFlow()
     val isFavorite = _isFavorite.asStateFlow()
-    private var favoriteStatusJob: Job? = null
-    private var descriptionJob: Job? = null
 
     fun onSelectBook(book: Book?) {
         bookId = book?.id
         _selectedBook.value = book
-        _isLoadingDescription.value = true;
-        favoriteStatusJob?.cancel()
-        descriptionJob?.cancel()
         if (book?.description.isNullOrBlank()) {
-            _isLoadingDescription.value = true
             fetchBookDescription()
-        } else {
-            _isLoadingDescription.value = false
         }
         observeFavoriteStatus()
     }
@@ -59,7 +50,7 @@ class BookDetailViewModel(
 
     private fun observeFavoriteStatus() {
         val id = bookId ?: return
-        favoriteStatusJob = bookRepository
+        bookRepository
             .isBookFavorite(id)
             .onEach { isFavorite ->
                 if (bookId == id) {
@@ -71,11 +62,12 @@ class BookDetailViewModel(
 
     private fun fetchBookDescription() {
         val id = bookId ?: return
-        descriptionJob = viewModelScope.launch {
+        _uiState.value = BookDetailsState.Loading
+        viewModelScope.launch {
             try {
                 val description = bookRepository.getBookDescription(id)
                 if (bookId == id) {
-                    _isLoadingDescription.value = false
+                    _uiState.value = BookDetailsState.Success(description = description);
                     _selectedBook.update { book ->
                         book?.copy(
                             description = description
@@ -86,7 +78,7 @@ class BookDetailViewModel(
                 throw e
             } catch (e: Exception) {
                 if (bookId == id) {
-                    _isLoadingDescription.value = false;
+                    _uiState.value = BookDetailsState.Error(message = e.toString())
                 }
             }
         }
